@@ -3,8 +3,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Raven.Client.Documents;
 using System;
-using System.IO;
-using System.Security.Cryptography.X509Certificates;
 
 namespace Raven.DependencyInjection
 {
@@ -66,7 +64,7 @@ namespace Raven.DependencyInjection
 
             if (options.Certificate == null)
             {
-                options.Certificate = GetCertificateFromFileSystem();
+                options.Certificate = CertificateLoader.Load(options.Settings, options.HostEnvironment?.ContentRootPath);
                 this.options.Certificate = options.Certificate;
             }
 
@@ -103,24 +101,6 @@ namespace Raven.DependencyInjection
             documentStore.Initialize();
 
             return documentStore;
-        }
-
-        private X509Certificate2? GetCertificateFromFileSystem()
-        {
-            var certRelativePath = options?.Settings?.CertFilePath;
-
-            if (!string.IsNullOrEmpty(certRelativePath))
-            {
-                var certFilePath = Path.Combine(options?.HostEnvironment?.ContentRootPath ?? string.Empty, certRelativePath);
-                if (!File.Exists(certFilePath))
-                {
-                    throw new InvalidOperationException($"The Raven certificate file, {certRelativePath} is missing. Expected it at {certFilePath}.");
-                }
-
-                return new X509Certificate2(certFilePath, options?.Settings?.CertPassword);
-            }
-
-            return null;
         }
     }
 }
