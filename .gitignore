@@ -243,3 +243,8 @@ ModelManifest.xml
 
 # Nuget
 .nuget\[Pp]ackages
+
+# JetBrains Rider
+*.sln.iml
+.idea/
+
