@@ -17,6 +17,8 @@ The [appsettings.json](https://github.com/JudahGabriel/RavenDB.DependencyInjecti
   },
 ```
 
+To keep the PFX off disk, store `RavenSettings:CertBytes` (base64-encoded PFX) and optionally `RavenSettings:CertPassword` in .NET User Secrets. `CertBytes` takes precedence over `CertFilePath` when both are set.
+
 ## Startup.cs
 [Startup.cs](https://github.com/JudahGabriel/RavenDB.DependencyInjection/blob/master/Sample/Startup.cs#L36) loads the appsettings and adds a Raven `IDocumentStore` singleton to the dependency injection services.
 

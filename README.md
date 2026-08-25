@@ -24,7 +24,28 @@ Add a RavenSettings section to your appsettings.json:
 },
 ```
 
-Note that `CertFilePath` and `CertPassword` are optional. If you use a certificate to connect to your database, this should be a path relative to the content root. Is your certificate stored outside your code? See [manual configuration](https://github.com/JudahGabriel/RavenDB.DependencyInjection#manual-configuration).
+Note that `CertFilePath`, `CertBytes`, and `CertPassword` are optional. If you use a certificate to connect to your database, either:
+
+- Set `CertFilePath` to a PFX path relative to the content root, or
+- Set `CertBytes` to the base64-encoded PFX payload (typical for [.NET User Secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets), environment variables, and other secret stores)
+
+If both are set, `CertBytes` is used. `CertPassword` applies to either source.
+
+```bash
+# Store the PFX payload in user secrets instead of a file on disk
+dotnet user-secrets init
+dotnet user-secrets set "RavenSettings:CertBytes" "$(base64 cluster.client.certificate.pfx)"
+dotnet user-secrets set "RavenSettings:CertPassword" "<CertPassword>"
+```
+
+On Windows PowerShell:
+
+```powershell
+dotnet user-secrets set "RavenSettings:CertBytes" ([Convert]::ToBase64String([IO.File]::ReadAllBytes("cluster.client.certificate.pfx")))
+dotnet user-secrets set "RavenSettings:CertPassword" "<CertPassword>"
+```
+
+Is your certificate stored somewhere this library does not bind from configuration? See [manual configuration](https://github.com/JudahGabriel/RavenDB.DependencyInjection#manual-configuration).
 
 Then in Startup.cs, tell Raven to use this database and add it to the DI container:
 
@@ -51,7 +72,7 @@ services.AddRavenDbDocStore(options =>
 ```
 
 ### Manual configuration
-Is your Raven information stored outside of your code, such as environment variables or Azure Key Vault? If so, you can configure your doc store like this:
+Need to load the certificate from the Windows certificate store, Azure Key Vault, or another source that is not bound into `IConfiguration` as `CertBytes` / `CertFilePath`? Configure the doc store like this:
 
 ```csharp
 services.AddRavenDbDocStore(options =>

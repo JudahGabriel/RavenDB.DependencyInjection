@@ -33,6 +33,9 @@
   <Pack>True</Pack>
   <PackagePath>\</PackagePath>
 </None><None Include="nuget-icon.png" Pack="true" PackagePath="" /><PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" /><PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="8.0.0" /></ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RavenDB.DependencyInjection.Tests" />
+  </ItemGroup>
   <PropertyGroup Label="SourceLink Settings">
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
